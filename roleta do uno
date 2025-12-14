@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roleta UNO</title>
+<style>
+body{font-family:Arial Black,Arial,sans-serif;background:radial-gradient(circle,#ff3131,#b30000);color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
+.container{background:#000;border:6px solid #fff;border-radius:22px;padding:24px;width:380px;text-align:center}
+.logo{width:180px;margin-bottom:10px}
+.wheel-container{position:relative;width:260px;height:260px;margin:20px auto}
+.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:28px solid #fff;z-index:10}
+.wheel{width:100%;height:100%;border-radius:50%;border:6px solid #fff;position:relative;overflow:hidden;transition:transform 4s cubic-bezier(.17,.67,.24,.99)}
+.slice{position:absolute;width:50%;height:50%;top:50%;left:50%;transform-origin:0% 0%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;text-align:center;padding:6px;box-sizing:border-box}
+button{margin-top:14px;background:#ffd500;color:#000;border:none;padding:14px;font-size:18px;border-radius:14px;width:100%;cursor:pointer}
+textarea{width:100%;height:120px;margin-top:12px;border-radius:12px;border:none;padding:10px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center}
+.modal-content{background:#111;border:4px solid #ffd500;border-radius:18px;padding:22px;width:90%;max-width:360px}
+.modal-content h2{margin-top:0;color:#ffd500}
+.close{background:#ff3131;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<img src="/mnt/data/634d0395-3cda-42df-ab8d-1b24117c5532.png" class="logo">
+<div id="cardAnim" style="display:none;margin:10px auto"><img src="/mnt/data/uno-uno-card-game.gif" style="width:140px"></div>
+<div class="wheel-container">
+<div class="pointer"></div>
+<div class="wheel" id="wheel"></div>
+</div>
+<button id="spin">GIRAR ROLETA</button>
+<textarea id="rules">Compre 2 cartas | O próximo jogador compra duas cartas
+Compre 4 cartas | O próximo jogador compra quatro cartas
+Pule a vez | O próximo jogador perde a vez
+Inverta o jogo | Inverte o sentido do jogo
+Escolha a cor | Você escolhe a próxima cor</textarea>
+</div>
+<div class="modal" id="modal">
+<div class="modal-content">
+<h2 id="title"></h2>
+<p id="desc"></p>
+<button class="close" id="close">FECHAR</button>
+</div>
+</div>
+<script>
+const wheel=document.getElementById('wheel')
+const spin=document.getElementById('spin')
+const rules=document.getElementById('rules')
+const modal=document.getElementById('modal')
+const title=document.getElementById('title')
+const desc=document.getElementById('desc')
+const close=document.getElementById('close')
+const cardAnim=document.getElementById('cardAnim')
+let rotation=0
+let lastIndex=0
+
+function parseRules(){
+ return rules.value.split('\n').map(l=>l.trim()).filter(l=>l.includes('|')).map(l=>{
+  const p=l.split('|')
+  return{t:p[0].trim(),d:p.slice(1).join('|').trim()}
+ })
+}
+
+function buildWheel(opts){
+ wheel.innerHTML=''
+ const ang=360/opts.length
+ const colors=['#ff3131','#ffd500','#1e90ff','#00c853','#000']
+ opts.forEach((o,i)=>{
+  const s=document.createElement('div')
+  s.className='slice'
+  s.style.background=colors[i%colors.length]
+  s.style.transform=`rotate(${i*ang}deg) skewY(${90-ang}deg)`
+  s.textContent=o.t
+  wheel.appendChild(s)
+ })
+}
+
+spin.onclick=()=>{
+ cardAnim.style.display='block'
+ setTimeout(()=>{
+  cardAnim.style.display='none'
+ const opts=parseRules()
+ if(opts.length<2){alert('Adicione pelo menos 2 regras');return}
+ buildWheel(opts)
+ const ang=360/opts.length
+ const index=Math.floor(Math.random()*opts.length)
+ const voltas=Math.floor(Math.random()*3)+4
+ const ajuste=index*ang+ang/2
+ rotation+=voltas*360+(360-ajuste)
+ wheel.style.transform=`rotate(${rotation}deg)`
+ lastIndex=index
+ setTimeout(()=>{
+  title.textContent=opts[lastIndex].t
+  desc.textContent=opts[lastIndex].d
+  modal.style.display='flex'
+ },4000)
+ },1200)
+}
+
+close.onclick=()=>modal.style.display='none'
+</script>
+</body>
+</html>
